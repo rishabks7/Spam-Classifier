@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpamShield AI — Email Spam Classifier</title>
+  <meta name="description" content="AI-powered spam email classifier using Naive Bayes and TF-IDF. Detect spam instantly with confidence scores and detailed analysis." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ── Animated Background ── -->
+  <div class="bg-grid"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <!-- ── Header ── -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg viewBox="0 0 40 40" fill="none">
+            <circle cx="20" cy="20" r="18" fill="url(#logoGrad)" opacity="0.15"/>
+            <path d="M8 14l12 9 12-9" stroke="url(#logoGrad)" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M8 14h24v16H8z" stroke="url(#logoGrad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M16 22l-3 3m11-3l3 3" stroke="#f87171" stroke-width="2" stroke-linecap="round"/>
+            <defs>
+              <linearGradient id="logoGrad" x1="8" y1="14" x2="32" y2="30" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#818cf8"/>
+                <stop offset="1" stop-color="#c084fc"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <span class="logo-text">SpamShield <span class="logo-ai">AI</span></span>
+      </div>
+      <nav class="nav-pills">
+        <button class="nav-pill active" id="navClassify" onclick="showTab('classify')">Classify</button>
+        <button class="nav-pill" id="navAnalytics" onclick="showTab('analytics')">Analytics</button>
+        <button class="nav-pill" id="navAbout" onclick="showTab('about')">How It Works</button>
+      </nav>
+      <div class="header-badge">
+        <span class="badge-dot"></span>
+        <span>Model Online</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Main ── -->
+  <main class="main">
+
+    <!-- ===== TAB: CLASSIFY ===== -->
+    <section class="tab-content active" id="tabClassify">
+
+      <div class="hero">
+        <div class="hero-tag">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          Powered by Naive Bayes + TF-IDF
+        </div>
+        <h1 class="hero-title">Detect Spam Emails <br/><span class="gradient-text">Instantly & Accurately</span></h1>
+        <p class="hero-sub">Paste any email below and our AI model will classify it in milliseconds — with confidence scores and detailed spam indicators.</p>
+      </div>
+
+      <div class="classifier-layout">
+
+        <!-- Input Panel -->
+        <div class="card input-card">
+          <div class="card-header">
+            <div class="card-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/></svg>
+              Email Content
+            </div>
+            <div class="char-count" id="charCount">0 / 2000</div>
+          </div>
+
+          <textarea
+            id="emailInput"
+            class="email-textarea"
+            placeholder="Paste your email text here...&#10;&#10;Example: Congratulations! You've been selected as our lucky winner..."
+            maxlength="2000"
+            spellcheck="true"
+          ></textarea>
+
+          <div class="input-actions">
+            <div class="example-btns">
+              <span class="label-sm">Try example:</span>
+              <button class="ex-btn spam-ex" onclick="loadExample('spam')">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+                Spam
+              </button>
+              <button class="ex-btn ham-ex" onclick="loadExample('ham')">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 01-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 011-.965 28.424 28.424 0 0014 0A1 1 0 0120 6z"/></svg>
+                Legit
+              </button>
+              <button class="ex-btn clear-ex" onclick="clearInput()">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                Clear
+              </button>
+            </div>
+            <button class="analyze-btn" id="analyzeBtn" onclick="analyzeEmail()">
+              <span class="btn-text">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                Analyze Email
+              </span>
+              <span class="btn-loader hidden">
+                <div class="spinner-sm"></div>
+                Analyzing...
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Result Panel -->
+        <div class="card result-card" id="resultCard">
+          <div class="result-empty" id="resultEmpty">
+            <div class="empty-icon">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            </div>
+            <p>Paste an email and click <strong>Analyze</strong> to see the AI verdict</p>
+          </div>
+
+          <div class="result-content hidden" id="resultContent">
+            <!-- Verdict Banner -->
+            <div class="verdict-banner" id="verdictBanner">
+              <div class="verdict-icon" id="verdictIcon"></div>
+              <div class="verdict-text">
+                <div class="verdict-label" id="verdictLabel"></div>
+                <div class="verdict-sub" id="verdictSub"></div>
+              </div>
+              <div class="verdict-confidence" id="verdictConfidence"></div>
+            </div>
+
+            <!-- Probability Bars -->
+            <div class="prob-section">
+              <div class="prob-label">
+                <span>Spam Probability</span>
+                <span class="prob-value" id="spamProbValue">0%</span>
+              </div>
+              <div class="prob-bar-bg">
+                <div class="prob-bar spam-bar" id="spamBar"></div>
+              </div>
+              <div class="prob-label" style="margin-top:10px">
+                <span>Legitimate Probability</span>
+                <span class="prob-value" id="hamProbValue">0%</span>
+              </div>
+              <div class="prob-bar-bg">
+                <div class="prob-bar ham-bar" id="hamBar"></div>
+              </div>
+            </div>
+
+            <!-- Indicators -->
+            <div class="indicators-section" id="indicatorsSection">
+              <div class="section-title">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                Spam Indicators
+              </div>
+              <div class="indicator-grid" id="indicatorGrid"></div>
+              <div class="keywords-section" id="keywordsSection"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- History -->
+      <div class="history-section" id="historySection" style="display:none">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              Recent Analyses
+            </div>
+            <button class="clear-history-btn" onclick="clearHistory()">Clear All</button>
+          </div>
+          <div class="history-list" id="historyList"></div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===== TAB: ANALYTICS ===== -->
+    <section class="tab-content" id="tabAnalytics">
+      <div class="hero hero-sm">
+        <h2 class="hero-title">Model <span class="gradient-text">Performance</span></h2>
+        <p class="hero-sub">Real-time metrics from the trained Naive Bayes classifier.</p>
+      </div>
+
+      <div class="metrics-grid" id="metricsGrid">
+        <div class="metric-skeleton"></div>
+        <div class="metric-skeleton"></div>
+        <div class="metric-skeleton"></div>
+        <div class="metric-skeleton"></div>
+      </div>
+
+      <div class="analytics-bottom">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              Algorithm Details
+            </div>
+          </div>
+          <div class="algo-details">
+            <div class="algo-item">
+              <div class="algo-icon purple-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/></svg>
+              </div>
+              <div>
+                <div class="algo-name">TF-IDF Vectorizer</div>
+                <div class="algo-desc">Converts email text to numerical features using Term Frequency–Inverse Document Frequency. Captures word importance across the corpus. Max 5,000 features with bigrams.</div>
+              </div>
+            </div>
+            <div class="algo-item">
+              <div class="algo-icon blue-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 110 20A10 10 0 0112 2zm0 0v10l5 3"/></svg>
+              </div>
+              <div>
+                <div class="algo-name">Multinomial Naive Bayes</div>
+                <div class="algo-desc">Probabilistic classifier based on Bayes' theorem. Assumes feature independence. Extremely fast and effective for text classification. Alpha smoothing (α=0.1) applied.</div>
+              </div>
+            </div>
+            <div class="algo-item">
+              <div class="algo-icon green-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </div>
+              <div>
+                <div class="algo-name">Text Preprocessing Pipeline</div>
+                <div class="algo-desc">Lowercasing → URL/number normalization → punctuation removal → stopword filtering → WordNet lemmatization. Produces clean, normalized tokens for training.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/></svg>
+              Retrain Model
+            </div>
+          </div>
+          <p class="retrain-desc">Rebuild the classifier from scratch with fresh training data.</p>
+          <button class="retrain-btn" id="retrainBtn" onclick="retrainModel()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+            Retrain Model
+          </button>
+          <div class="retrain-status" id="retrainStatus"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TAB: ABOUT ===== -->
+    <section class="tab-content" id="tabAbout">
+      <div class="hero hero-sm">
+        <h2 class="hero-title">How <span class="gradient-text">It Works</span></h2>
+        <p class="hero-sub">A look under the hood at the AI pipeline.</p>
+      </div>
+
+      <div class="pipeline-steps">
+        <div class="step-card">
+          <div class="step-num">01</div>
+          <div class="step-icon" style="background: linear-gradient(135deg,#6366f1,#818cf8)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          </div>
+          <h3>Text Input</h3>
+          <p>Raw email text is received from the user and passed to the preprocessing pipeline.</p>
+        </div>
+        <div class="step-arrow">→</div>
+        <div class="step-card">
+          <div class="step-num">02</div>
+          <div class="step-icon" style="background: linear-gradient(135deg,#8b5cf6,#a78bfa)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M3 3h18v18H3zM8 12h8M12 8v8"/></svg>
+          </div>
+          <h3>Preprocessing</h3>
+          <p>Text is cleaned: lowercased, URLs normalized, stopwords removed, tokens lemmatized.</p>
+        </div>
+        <div class="step-arrow">→</div>
+        <div class="step-card">
+          <div class="step-num">03</div>
+          <div class="step-icon" style="background: linear-gradient(135deg,#ec4899,#f472b6)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+          </div>
+          <h3>TF-IDF Vectorization</h3>
+          <p>Text converted to a 5,000-dimensional numerical vector capturing word importance scores.</p>
+        </div>
+        <div class="step-arrow">→</div>
+        <div class="step-card">
+          <div class="step-num">04</div>
+          <div class="step-icon" style="background: linear-gradient(135deg,#f59e0b,#fbbf24)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 010 20M12 12l6-4M12 12V2"/></svg>
+          </div>
+          <h3>Naive Bayes Classification</h3>
+          <p>Bayes' theorem computes P(spam|text) and P(ham|text). Highest probability wins.</p>
+        </div>
+        <div class="step-arrow">→</div>
+        <div class="step-card">
+          <div class="step-num">05</div>
+          <div class="step-icon" style="background: linear-gradient(135deg,#10b981,#34d399)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <h3>Result & Explanation</h3>
+          <p>Prediction returned with confidence score, spam indicators, and keyword highlights.</p>
+        </div>
+      </div>
+
+      <div class="about-cards">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📊 Training Dataset</div>
+          </div>
+          <p class="about-text">The model is trained on <strong>100+ curated email samples</strong> — an equal mix of spam and legitimate emails. Spam examples include phishing, prize scams, fake alerts, and unsolicited offers. Ham examples include workplace communications, personal messages, and official notifications.</p>
+          <div class="dataset-stats">
+            <div class="ds-stat"><span class="ds-num red-text">50+</span><span>Spam Samples</span></div>
+            <div class="ds-stat"><span class="ds-num green-text">50+</span><span>Ham Samples</span></div>
+            <div class="ds-stat"><span class="ds-num purple-text">80/20</span><span>Train/Test Split</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">⚡ Why Naive Bayes?</div>
+          </div>
+          <ul class="about-list">
+            <li><strong>Speed:</strong> Classifies emails in milliseconds even on low-end hardware</li>
+            <li><strong>Interpretability:</strong> Probability scores are easy to understand and explain</li>
+            <li><strong>Effectiveness:</strong> Works surprisingly well for text classification despite simplicity</li>
+            <li><strong>Low Overhead:</strong> No GPU needed; runs entirely on CPU</li>
+            <li><strong>Proven:</strong> Used in production spam filters since the 1990s</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ── Toast Notification ── -->
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
